@@ -12,6 +12,7 @@ export default defineEmbeddedAgent({
   agent: defineAgent({
     model: mockModel(({ tools }) => {
       if (tools.some((tool) => tool.name === "final_output")) {
+        console.error("Support ticket triage succeeded.");
         return {
           toolCalls: [{ id: "triage-result", input: triage, name: "final_output" }],
         };

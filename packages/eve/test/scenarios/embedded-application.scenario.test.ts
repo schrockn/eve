@@ -99,6 +99,10 @@ describe("embedded triage application", () => {
       shell: invocation.shell,
       stdio: "pipe",
     });
+    let serverStderr = "";
+    server.stderr?.on("data", (chunk: Buffer) => {
+      serverStderr += chunk.toString("utf8");
+    });
     try {
       await waitForHealth(url, server);
       const request = await runFixture("request", "./sample-ticket.json", url);
@@ -108,6 +112,7 @@ describe("embedded triage application", () => {
         summary: "Customer cannot sign in after resetting their password.",
       });
       expect(request.stderr).toContain("Deployed support ticket triage complete.");
+      expect(serverStderr).toContain("Support ticket triage succeeded.");
     } finally {
       server.kill("SIGTERM");
       if (server.exitCode === null) await once(server, "exit");
