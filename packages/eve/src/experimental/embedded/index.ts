@@ -1,7 +1,10 @@
 export {
   buildEmbeddedApplication,
+  startEmbeddedApplication,
   type BuildEmbeddedApplicationInput,
   type BuildEmbeddedApplicationResult,
+  type EmbeddedApplicationServer,
+  type StartEmbeddedApplicationInput,
 } from "./build.js";
 export {
   defineEmbeddedAgent,

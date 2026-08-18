@@ -4,9 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const buildApplicationFromResolvedRootMock = vi.fn();
 const compileEmbeddedAgentMock = vi.fn();
+const startProductionServerMock = vi.fn();
 
 vi.mock("#internal/nitro/host/build-application.js", () => ({
   buildApplicationFromResolvedRoot: buildApplicationFromResolvedRootMock,
+}));
+
+vi.mock("#internal/nitro/host/start-production-server.js", () => ({
+  startProductionServer: startProductionServerMock,
 }));
 
 vi.mock("./compile.js", () => ({
@@ -56,6 +61,21 @@ describe("buildEmbeddedApplication", () => {
       appRoot,
       artifactLocations,
       entrypoint: "embedded-agent.mjs",
+    });
+  });
+
+  it("starts built output without filesystem agent discovery", async () => {
+    const server = { close: vi.fn(), url: "http://127.0.0.1:4321/", wait: vi.fn() };
+    startProductionServerMock.mockResolvedValueOnce(server);
+
+    const { startEmbeddedApplication } = await import("./build.js");
+    await expect(
+      startEmbeddedApplication({ appRoot: "embedded-app", host: "127.0.0.1", port: 4321 }),
+    ).resolves.toBe(server);
+
+    expect(startProductionServerMock).toHaveBeenCalledWith(resolve("embedded-app"), {
+      host: "127.0.0.1",
+      port: 4321,
     });
   });
 });

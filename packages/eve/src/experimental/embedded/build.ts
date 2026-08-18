@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 
 import { buildApplicationFromResolvedRoot } from "#internal/nitro/host/build-application.js";
+import { startProductionServer } from "#internal/nitro/host/start-production-server.js";
+import type { ProductionServerHandle } from "#internal/nitro/host/types.js";
 import { compileEmbeddedAgent } from "./compile.js";
 
 export interface BuildEmbeddedApplicationInput {
@@ -12,6 +14,14 @@ export interface BuildEmbeddedApplicationInput {
 export interface BuildEmbeddedApplicationResult {
   readonly outputDirectory: string;
 }
+
+export interface StartEmbeddedApplicationInput {
+  readonly appRoot: string;
+  readonly host?: string;
+  readonly port?: number;
+}
+
+export type EmbeddedApplicationServer = ProductionServerHandle;
 
 export async function buildEmbeddedApplication(
   input: BuildEmbeddedApplicationInput,
@@ -31,4 +41,14 @@ export async function buildEmbeddedApplication(
   );
 
   return { outputDirectory };
+}
+
+/** Starts an embedded application's previously built production output. */
+export async function startEmbeddedApplication(
+  input: StartEmbeddedApplicationInput,
+): Promise<EmbeddedApplicationServer> {
+  return await startProductionServer(resolve(input.appRoot), {
+    host: input.host,
+    port: input.port,
+  });
 }
